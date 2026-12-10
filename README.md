@@ -1,2 +1,65 @@
-# api
-The engine behind photographer websites: Fastify REST API with an OpenAPI spec, image processing (sharp → AVIF/WebP), Cloudflare R2 storage and Postgres (Neon). TypeScript.
+# Photo Engine — api
+
+The engine behind photographer websites. It stores content and photos, processes uploads and serves everything the [admin panel](https://github.com/photo-engine/admin) and the [public website](https://github.com/photo-engine/website) need.
+
+> **Status:** work in progress. The repository is being set up; the sections below describe the planned design.
+
+## Role in Photo Engine
+
+The API is a standalone engine, not just "the admin's backend". It has two clients:
+
+- **admin** — signs in, uploads photos, edits series, texts and prices, publishes changes.
+- **website build** — fetches published content through public endpoints when the static site is built. The website never talks to the database directly.
+
+```mermaid
+flowchart LR
+  admin["admin"] -->|REST, auth| api["api"]
+  api --> db[("Postgres")]
+  api --> r2[("Cloudflare R2")]
+  api -->|deploy hook| build["website build"]
+  build -->|public endpoints| api
+```
+
+## Features (planned for v1)
+
+- **Photo series** — title, description, cover, photo order, draft / published.
+- **Photos as their own entity** — one photo can appear in several series (and later in the gallery or shop) without copying files; order is stored on the link, not on the photo.
+- **Image pipeline** — on upload, [sharp](https://sharp.pixelplumbing.com/) creates ~400 / ~1200 / ~2000 px variants in AVIF and WebP. EXIF and GPS data are removed; Artist and Copyright fields are kept.
+- **Storage** — public variants in Cloudflare R2 behind a CDN, content-hashed file names for long caching; originals in a private bucket.
+- **Multilingual content** — every text field is stored per language (English and Ukrainian now); adding a language needs no code changes.
+- **Publishing** — publishing in the admin triggers a rebuild of the static website through a deploy hook.
+- **Auth** — single owner account, hashed password, rate-limited login.
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Runtime | Node.js, TypeScript |
+| Framework | Fastify |
+| API contract | OpenAPI, generated from Fastify route schemas |
+| Database | PostgreSQL (Neon) |
+| Images | sharp |
+| File storage | Cloudflare R2 via AWS SDK (S3-compatible) |
+| Hosting | Render (free tier) |
+
+## API contract
+
+The OpenAPI spec is generated from the route schemas. The admin and the website generate TypeScript types from it with `openapi-typescript`, so a mismatch between the API and a client fails at compile time.
+
+Rules:
+
+- Changes must be **backward compatible**: adding a field is fine, breaking existing clients is not.
+- A feature that touches several repositories is built in order: **api → admin → website**.
+
+## Getting started
+
+Setup instructions will be added together with the first code.
+
+## Related repositories
+
+- [admin](https://github.com/photo-engine/admin) — admin panel
+- [website](https://github.com/photo-engine/website) — public website
+
+## License
+
+[MIT](LICENSE)
