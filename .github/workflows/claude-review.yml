@@ -1,0 +1,69 @@
+name: Claude Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  claude-review:
+    name: Claude Review
+    # claude-code-action refuses PRs opened by bots (Dependabot). A job
+    # skipped by "if" counts as passing for the required "Claude Review"
+    # check, so those PRs are not blocked.
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request. Use `gh pr diff` and `gh pr view` to read it.
+
+            Focus on correctness bugs, security issues, regressions and missing
+            tests. Skip pure style nitpicks that linters already cover.
+
+            Photo Engine is split into three repositories: `api` (Fastify engine),
+            `admin` (React + Vite admin panel) and `website` (Next.js static
+            site). Contracts between them go through the OpenAPI spec of `api`.
+
+            This is the `api` repository. Enforce these rules:
+            - API changes must be backward compatible: adding fields is fine,
+              removing or renaming fields, changing types or status codes of
+              existing endpoints is a breaking change. Say so if you see one.
+            - Request and response schemas live in Fastify route schemas; the
+              OpenAPI spec is generated from them. A new or changed endpoint
+              without a schema is an issue.
+            - Security: passwords must be hashed, never logged; secrets come from
+              environment variables, never from code; SQL must be parameterized;
+              public endpoints must return published content only.
+            - Database changes go through migrations, never by editing an
+              already applied migration.
+            - Uploaded images: EXIF and GPS must be stripped (Artist and
+              Copyright kept); originals go to the private bucket only.
+
+            The author is learning backend development in depth. When you flag
+            an issue, explain briefly why it matters, not only what to change.
+
+            Post specific issues as inline comments with
+            `mcp__github_inline_comment__create_inline_comment`. Then post one
+            summary with `gh pr comment` that ends in a clear verdict:
+            "Approve" or "Changes requested".
+          claude_args: >-
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
