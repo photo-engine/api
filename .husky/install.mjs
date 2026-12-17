@@ -1,8 +1,14 @@
 // Installs Git hooks for local development.
-// Skipped in CI and in production installs, where husky is not needed
-// (and may not be installed at all with --omit=dev).
-if (process.env.CI === 'true' || process.env.NODE_ENV === 'production') {
+// Skipped in CI, and wherever husky is not installed
+// (e.g. `npm ci --omit=dev` in production), so `prepare` never breaks an install.
+if (process.env.CI === 'true') {
   process.exit(0);
 }
-const husky = (await import('husky')).default;
+
+let husky;
+try {
+  husky = (await import('husky')).default;
+} catch {
+  process.exit(0);
+}
 console.log(husky());
