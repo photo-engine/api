@@ -13,9 +13,7 @@ const healthResponseSchema = {
 } as const;
 
 export function buildApp(
-  { logger = false }: BuildAppOptions = {
-    logger: false,
-  },
+  { logger = false }: BuildAppOptions = {},
 ): FastifyInstance {
   const app = Fastify({
     logger,
@@ -30,8 +28,8 @@ export function buildApp(
         },
       },
     },
-    function (_request, reply) {
-      reply.send({ status: 'ok' });
+    () => {
+      return { status: 'ok' };
     },
   );
 
