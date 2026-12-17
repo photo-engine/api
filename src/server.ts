@@ -1,15 +1,15 @@
 // Entry point: `npm run dev` / `npm start` run this file.
 
-// TODO(4): Import buildApp from './app.ts' (the .ts extension is required:
-//   Node runs this file directly, and Node does not guess extensions).
+import { buildApp } from './app.ts';
 
-// TODO(5): Read PORT from process.env (default 3000) and HOST (default '0.0.0.0').
-//   Question: what changes if HOST is 'localhost' and the API runs in a container
-//   on Render?
+const port = Number(process.env.PORT ?? 3000);
+const host = process.env.HOST ?? '0.0.0.0';
 
-// TODO(6): Build the app with logging on and call listen({ port, host }).
-//   If listen() fails, log the error and exit with code 1.
-//   Note: listen() returns a promise. What happens to an error from a promise
-//   that nobody awaits?
+const app = buildApp({ logger: true });
 
-export {};
+try {
+  await app.listen({ port, host });
+} catch (error) {
+  app.log.error(error);
+  process.exit(1);
+}
