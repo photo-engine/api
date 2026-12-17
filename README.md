@@ -69,6 +69,8 @@ npm run check   # everything CI runs: format, lint, typecheck, tests
 | `lint`                    | ESLint with type-aware rules                    |
 | `format` / `format:check` | Prettier                                        |
 
+A pre-commit hook ([husky](https://typicode.github.io/husky/) + [lint-staged](https://github.com/lint-staged/lint-staged)) runs ESLint `--fix` and Prettier on staged files, so every commit is formatted. `npm ci` / `npm install` sets it up.
+
 ## Related repositories
 
 - [admin](https://github.com/photo-engine/admin) — admin panel
