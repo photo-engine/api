@@ -32,15 +32,15 @@ flowchart LR
 
 ## Tech stack
 
-| Area | Choice |
-|---|---|
-| Runtime | Node.js, TypeScript |
-| Framework | Fastify |
+| Area         | Choice                                        |
+| ------------ | --------------------------------------------- |
+| Runtime      | Node.js, TypeScript                           |
+| Framework    | Fastify                                       |
 | API contract | OpenAPI, generated from Fastify route schemas |
-| Database | PostgreSQL (Neon) |
-| Images | sharp |
-| File storage | Cloudflare R2 via AWS SDK (S3-compatible) |
-| Hosting | Render (free tier) |
+| Database     | PostgreSQL (Neon)                             |
+| Images       | sharp                                         |
+| File storage | Cloudflare R2 via AWS SDK (S3-compatible)     |
+| Hosting      | Render (free tier)                            |
 
 ## API contract
 
@@ -53,7 +53,23 @@ Rules:
 
 ## Getting started
 
-Setup instructions will be added together with the first code.
+Requires **Node.js 26** (see `.nvmrc`). Node runs the TypeScript files directly, so there is no build step; `tsc` only checks types.
+
+```bash
+npm ci          # install exact versions from package-lock.json
+npm run dev     # start the API and restart on file changes
+npm run check   # everything CI runs: format, lint, typecheck, tests
+```
+
+| Script                    | What it does                                    |
+| ------------------------- | ----------------------------------------------- |
+| `dev` / `start`           | Run `src/server.ts` (with / without watch mode) |
+| `test`                    | Run tests with the built-in Node test runner    |
+| `typecheck`               | Type-check with `tsc`                           |
+| `lint`                    | ESLint with type-aware rules                    |
+| `format` / `format:check` | Prettier                                        |
+
+A pre-commit hook ([husky](https://typicode.github.io/husky/) + [lint-staged](https://github.com/lint-staged/lint-staged)) runs ESLint `--fix` and Prettier on staged files, so every commit is formatted. `npm ci` / `npm install` sets it up.
 
 ## Related repositories
 
