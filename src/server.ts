@@ -2,8 +2,16 @@
 
 import { buildApp } from './app.ts';
 
-const port = Number(process.env.PORT ?? 3000);
+const rawPort = process.env.PORT ?? '3000';
+const port = Number(rawPort);
 const host = process.env.HOST ?? '0.0.0.0';
+
+if (!Number.isInteger(port) || port <= 0 || port >= 65536) {
+  console.error(
+    `Invalid PORT "${rawPort}": expected an integer between 1 and 65535.`,
+  );
+  process.exit(1);
+}
 
 const app = buildApp({ logger: true });
 
