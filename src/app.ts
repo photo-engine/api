@@ -12,9 +12,9 @@ const healthResponseSchema = {
   required: ['status'],
 } as const;
 
-export function buildApp(
-  { logger = false }: BuildAppOptions = {},
-): FastifyInstance {
+export function buildApp({
+  logger = false,
+}: BuildAppOptions = {}): FastifyInstance {
   const app = Fastify({
     logger,
   });
