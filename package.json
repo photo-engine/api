@@ -17,6 +17,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js",
+    "migrate:up": "npm run migrate -- up",
+    "migrate:down": "npm run migrate -- down",
+    "migrate:create": "npm run migrate -- create --migration-file-language sql --migration-filename-format utc",
     "prepare": "node .husky/install.mjs"
   },
   "repository": {
@@ -28,11 +32,14 @@
   },
   "homepage": "https://github.com/photo-engine/api#readme",
   "dependencies": {
-    "fastify": "^5.12.9"
+    "fastify": "^5.12.9",
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
