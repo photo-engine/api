@@ -71,6 +71,22 @@ npm run check   # everything CI runs: format, lint, typecheck, tests
 
 A pre-commit hook ([husky](https://typicode.github.io/husky/) + [lint-staged](https://github.com/lint-staged/lint-staged)) runs ESLint `--fix` and Prettier on staged files, so every commit is formatted. `npm ci` / `npm install` sets it up.
 
+### Database
+
+Postgres runs on [Neon](https://neon.tech): the `production` branch for the deployed API, a `dev` branch for local work.
+
+1. Copy `.env.example` to `.env` and set `DATABASE_URL` to the **direct** connection string of your branch (connection pooling off).
+2. Apply migrations: `npm run migrate:up`.
+
+Migrations are plain SQL files in `migrations/`, run by [node-pg-migrate](https://salsita.github.io/node-pg-migrate/). Applied migrations are recorded in the `pgmigrations` table.
+
+| Script                           | What it does                                                  |
+| -------------------------------- | ------------------------------------------------------------- |
+| `migrate:create -- <name>`       | Create `migrations/<timestamp>_<name>.sql` with Up/Down parts |
+| `migrate:up`                     | Apply all pending migrations                                  |
+| `migrate:down`                   | Roll back the last migration                                  |
+| `migrate -- <command> [options]` | Run node-pg-migrate with any other command or option          |
+
 ## Related repositories
 
 - [admin](https://github.com/photo-engine/admin) — admin panel
