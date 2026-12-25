@@ -15,7 +15,7 @@ create table session_types (
     and jsonb_typeof(title->'en') = 'string'
     and title->>'en' <> ''
   ),
-  slug text not null unique,
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   position integer not null unique deferrable initially deferred,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -56,7 +56,7 @@ create table series (
     )
   ),
   shot_on date not null,
-  slug text not null,
+  slug text not null check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   main_photo_id bigint references photos (id) on delete set null,
   session_type_id bigint not null references session_types (id) on delete restrict,
   position integer not null,
@@ -67,6 +67,8 @@ create table series (
   unique (session_type_id, slug),
   unique (session_type_id, position) deferrable initially deferred
 );
+
+create index on series (main_photo_id);
 
 -- trigger
 create trigger series_set_updated_at
