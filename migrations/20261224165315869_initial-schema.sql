@@ -88,12 +88,18 @@ create table series_photos (
 
 create index on series_photos (photo_id);
 
+-- cover photo must be one of the series' own photos
+alter table series add constraint series_main_photo_in_series
+  foreign key (id, main_photo_id) references series_photos (series_id, photo_id)
+  on delete set null (main_photo_id);
+
 -- trigger
 create trigger series_photos_set_updated_at
 before update on series_photos
 for each row execute function set_updated_at();
 
 -- Down Migration
+alter table series drop constraint series_main_photo_in_series;
 drop table series_photos;
 drop table series;
 drop table photos;
