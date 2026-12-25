@@ -2,7 +2,7 @@
 
 The engine behind photographer websites. It stores content and photos, processes uploads and serves everything the [admin panel](https://github.com/photo-engine/admin) and the [public website](https://github.com/photo-engine/website) need.
 
-> **Status:** work in progress. The repository is being set up; the sections below describe the planned design.
+> **Status:** work in progress. The project foundation and the database schema are in place; the endpoints come next. See [Status](#status) for what is done and what is planned.
 
 ## Role in Photo Engine
 
@@ -20,17 +20,29 @@ flowchart LR
   build -->|public endpoints| api
 ```
 
-## Features (planned for v1)
+## Status
 
-- **Photo series** — title, description, cover, photo order, draft / published.
-- **Photos as their own entity** — one photo can appear in several series (and later in the gallery or shop) without copying files; order is stored on the link, not on the photo.
+### Done
+
+- **Project foundation** — Fastify app in TypeScript with a `GET /health` endpoint, tests, linting and CI on every pull request.
+- **Database migrations** — plain SQL files with Up and Down parts.
+- **Database schema** — session types, series and photos:
+  - photos are their own entity: one photo can appear in several series without copying files, and its order is stored on the link, not on the photo;
+  - titles and descriptions are stored per language, with English required by the database; adding a language needs no schema changes;
+  - a series cover can only be one of the photos in that series.
+
+### Planned for v1
+
+- **Endpoints** — public ones for published content, private ones for the admin, with an OpenAPI spec generated from the route schemas.
+- **Auth** — single owner account, hashed password, rate-limited login.
 - **Image pipeline** — on upload, [sharp](https://sharp.pixelplumbing.com/) creates ~400 / ~1200 / ~2000 px variants in AVIF and WebP. EXIF and GPS data are removed; Artist and Copyright fields are kept.
 - **Storage** — public variants in Cloudflare R2 behind a CDN, content-hashed file names for long caching; originals in a private bucket.
-- **Multilingual content** — every text field is stored per language (English and Ukrainian now); adding a language needs no code changes.
-- **Publishing** — publishing in the admin triggers a rebuild of the static website through a deploy hook.
-- **Auth** — single owner account, hashed password, rate-limited login.
+- **Site texts and prices** — editable content for the website pages, in English and Ukrainian.
+- **Publishing** — draft / published series; publishing in the admin triggers a rebuild of the static website through a deploy hook.
 
 ## Tech stack
+
+The stack for v1, including the parts that are still planned.
 
 | Area         | Choice                                        |
 | ------------ | --------------------------------------------- |
@@ -44,7 +56,7 @@ flowchart LR
 
 ## API contract
 
-The OpenAPI spec is generated from the route schemas. The admin and the website generate TypeScript types from it with `openapi-typescript`, so a mismatch between the API and a client fails at compile time.
+_Planned._ The OpenAPI spec will be generated from the route schemas. The admin and the website will generate TypeScript types from it with `openapi-typescript`, so a mismatch between the API and a client will fail at compile time.
 
 Rules:
 
