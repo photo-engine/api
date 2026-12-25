@@ -80,8 +80,11 @@ create table series_photos (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
 
+  primary key (series_id, photo_id),
   unique (series_id, position) deferrable initially deferred
 );
+
+create index on series_photos (photo_id);
 
 -- trigger
 create trigger series_photos_set_updated_at
