@@ -33,6 +33,7 @@
   "homepage": "https://github.com/photo-engine/api#readme",
   "dependencies": {
     "fastify": "^5.12.9",
+    "fastify-plugin": "^6.0.1",
     "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1"
   },
