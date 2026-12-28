@@ -13,7 +13,21 @@ if (!Number.isInteger(port) || port <= 0 || port >= 65536) {
   process.exit(1);
 }
 
-const app = buildApp({ logger: true });
+const databaseUrl = process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  console.error('DATABASE_URL is not set.');
+  process.exit(1);
+}
+
+const app = buildApp({ databaseUrl, logger: true });
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => {
+    app.log.info(`${signal} received, shutting down`);
+    void app.close();
+  });
+}
 
 try {
   await app.listen({ port, host });
