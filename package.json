@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch src/server.ts",
     "start": "node src/server.ts",
-    "test": "node --test \"test/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -21,7 +21,8 @@
     "migrate:up": "npm run migrate -- up",
     "migrate:down": "npm run migrate -- down",
     "migrate:create": "npm run migrate -- create --migration-file-language sql --migration-filename-format utc",
-    "prepare": "node .husky/install.mjs"
+    "prepare": "node .husky/install.mjs",
+    "create-owner": "node --env-file-if-exists=.env src/scripts/create-owner.ts"
   },
   "repository": {
     "type": "git",

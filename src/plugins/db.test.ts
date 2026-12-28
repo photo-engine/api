@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildApp } from '../src/app.ts';
+import { buildApp } from '../app.ts';
 
 test('db plugin adds app.db and closes the pool with the app', async () => {
   const app = buildApp({
