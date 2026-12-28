@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildApp } from '../src/app.ts';
+import { buildApp } from './app.ts';
 
 // The pool connects on the first query, so these tests never reach a database.
 const databaseUrl = 'postgres://user:pass@localhost:5432/test';
