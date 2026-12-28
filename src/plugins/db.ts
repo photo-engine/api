@@ -13,7 +13,11 @@ interface DbPluginOptions {
 }
 
 export const dbPlugin = fp<DbPluginOptions>((app, options, done) => {
-  const pool = new Pool({ connectionString: options.connectionString });
+  const pool = new Pool({
+    connectionString: options.connectionString,
+    // pg waits forever by default; 10 s leaves room for Neon to wake up.
+    connectionTimeoutMillis: 10_000,
+  });
 
   pool.on('error', (err) => {
     app.log.error(err, 'Unexpected error on idle database client');
