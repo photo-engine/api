@@ -13,9 +13,29 @@ if (!Number.isInteger(port) || port <= 0 || port >= 65536) {
   process.exit(1);
 }
 
-const app = buildApp({ logger: true });
+const databaseUrl = process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  console.error('DATABASE_URL is not set.');
+  process.exit(1);
+}
+
+const app = buildApp({ databaseUrl, logger: true });
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => {
+    app.log.info(`${signal} received, shutting down`);
+    app.close().catch((error: unknown) => {
+      app.log.error(error, 'Error during shutdown');
+      process.exit(1);
+    });
+  });
+}
 
 try {
+  await app.ready();
+  // Fail fast: a wrong DATABASE_URL should stop the start, not the first request.
+  await app.db.query('SELECT 1');
   await app.listen({ port, host });
 } catch (error) {
   app.log.error(error);

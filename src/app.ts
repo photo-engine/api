@@ -1,6 +1,8 @@
 import Fastify, { type FastifyInstance } from 'fastify';
+import { dbPlugin } from './plugins/db.ts';
 
 interface BuildAppOptions {
+  databaseUrl: string;
   logger?: boolean;
 }
 
@@ -13,11 +15,12 @@ const healthResponseSchema = {
 } as const;
 
 export function buildApp({
+  databaseUrl,
   logger = false,
-}: BuildAppOptions = {}): FastifyInstance {
-  const app = Fastify({
-    logger,
-  });
+}: BuildAppOptions): FastifyInstance {
+  const app = Fastify({ logger });
+
+  app.register(dbPlugin, { connectionString: databaseUrl });
 
   app.get(
     '/health',
