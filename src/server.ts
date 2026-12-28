@@ -25,11 +25,17 @@ const app = buildApp({ databaseUrl, logger: true });
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
     app.log.info(`${signal} received, shutting down`);
-    void app.close();
+    app.close().catch((error: unknown) => {
+      app.log.error(error, 'Error during shutdown');
+      process.exit(1);
+    });
   });
 }
 
 try {
+  await app.ready();
+  // Fail fast: a wrong DATABASE_URL should stop the start, not the first request.
+  await app.db.query('SELECT 1');
   await app.listen({ port, host });
 } catch (error) {
   app.log.error(error);
