@@ -34,14 +34,20 @@ if (!databaseUrl) {
   process.exit(1);
 }
 
-const email = (await ask('Email: ')).trim().toLowerCase();
-const password = await ask('Password: ', true);
-const repeated = await ask('Repeat password: ', true);
+if (!process.stdin.isTTY) {
+  console.error('Run this script in an interactive terminal.');
+  process.exit(1);
+}
 
-if (!email.includes('@')) {
+const email = (await ask('Email: ')).trim().toLowerCase();
+
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   console.error('Invalid email.');
   process.exit(1);
 }
+
+const password = await ask('Password: ', true);
+const repeated = await ask('Repeat password: ', true);
 
 if (password.length < MIN_PASSWORD_LENGTH) {
   console.error(

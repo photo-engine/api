@@ -27,7 +27,10 @@ export async function verifyPassword(
   const [salt, hash] = stored.split(':');
   if (!salt || !hash) return false;
 
-  const key = await deriveKey(password, salt);
+  const expected = Buffer.from(hash, 'hex');
+  // timingSafeEqual throws if the lengths differ
+  if (expected.length !== KEY_LENGTH) return false;
 
-  return timingSafeEqual(key, Buffer.from(hash, 'hex'));
+  const key = await deriveKey(password, salt);
+  return timingSafeEqual(key, expected);
 }

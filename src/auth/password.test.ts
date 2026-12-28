@@ -12,3 +12,8 @@ test('verifyPassword accepts the right password and rejects a wrong one', async 
 test('the same password gets a different hash every time', async () => {
   assert.notEqual(await hashPassword('same'), await hashPassword('same'));
 });
+
+test('verifyPassword returns false for a malformed stored value', async () => {
+  assert.equal(await verifyPassword('any', ''), false);
+  assert.equal(await verifyPassword('any', 'salt:abcd'), false);
+});
