@@ -22,3 +22,24 @@ export async function createSession(
 
   return token;
 }
+
+export interface SessionOwner {
+  id: string;
+  email: string;
+}
+
+// Returns the owner of an active session, or undefined.
+export async function findSessionOwner(
+  db: Pool,
+  token: string,
+): Promise<SessionOwner | undefined> {
+  const result = await db.query<SessionOwner>(
+    `SELECT owner.id, owner.email
+     FROM sessions
+     JOIN owner ON owner.id = sessions.owner_id
+     WHERE sessions.token_hash = $1 AND sessions.expires_at > now()`,
+    [hashToken(token)],
+  );
+
+  return result.rows[0];
+}
