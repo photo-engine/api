@@ -95,3 +95,31 @@ test('POST /login sets no cookie when the password is wrong', async (t) => {
 
   assert.equal(response.cookies.length, 0);
 });
+
+test('POST /logout deletes the session and clears the cookie', async (t) => {
+  const app = await buildTestApp(t);
+  const query = t.mock.method(app.db, 'query');
+
+  const response = await app.inject({
+    method: 'POST',
+    url: '/logout',
+    cookies: { [SESSION_COOKIE]: 'some-token' },
+  });
+
+  assert.equal(response.statusCode, 204);
+  assert.deepEqual(query.mock.calls[0]?.arguments[1], [
+    hashToken('some-token'),
+  ]);
+  assert.equal(response.cookies[0]?.name, SESSION_COOKIE);
+  assert.equal(response.cookies[0]?.value, '');
+});
+
+test('POST /logout without a cookie replies 204', async (t) => {
+  const app = await buildTestApp(t);
+  const query = t.mock.method(app.db, 'query');
+
+  const response = await app.inject({ method: 'POST', url: '/logout' });
+
+  assert.equal(response.statusCode, 204);
+  assert.equal(query.mock.callCount(), 0);
+});

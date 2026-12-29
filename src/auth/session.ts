@@ -43,3 +43,9 @@ export async function findSessionOwner(
 
   return result.rows[0];
 }
+
+export async function deleteSession(db: Pool, token: string): Promise<void> {
+  await db.query('DELETE FROM sessions WHERE token_hash = $1', [
+    hashToken(token),
+  ]);
+}

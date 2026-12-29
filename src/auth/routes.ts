@@ -1,7 +1,7 @@
 import type { FastifyPluginCallback } from 'fastify';
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from './consts.ts';
 import { verifyPassword } from './password.ts';
-import { createSession } from './session.ts';
+import { createSession, deleteSession } from './session.ts';
 
 interface LoginBody {
   email: string;
@@ -32,6 +32,12 @@ const loginSchema = {
       },
       required: ['code', 'message'],
     },
+  },
+} as const;
+
+const logoutSchema = {
+  response: {
+    204: { type: 'null' },
   },
 } as const;
 
@@ -77,6 +83,18 @@ export const authRoutes: FastifyPluginCallback = (app, _options, done) => {
       return reply.code(204).send();
     },
   );
+
+  app.post('/logout', { schema: logoutSchema }, async (request, reply) => {
+    const token = request.cookies[SESSION_COOKIE];
+
+    if (token) {
+      await deleteSession(app.db, token);
+    }
+
+    reply.clearCookie(SESSION_COOKIE, { path: '/' });
+
+    return reply.code(204).send();
+  });
 
   done();
 };
