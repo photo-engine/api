@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { buildApp } from '../app.ts';
 import { hashPassword } from './password.ts';
+import { hashToken } from './session.ts';
+import { SESSION_COOKIE } from './consts.ts';
 
 const email = 'owner@example.com';
 const password = 'correct horse battery';
@@ -60,3 +62,36 @@ for (const { name, body, status, code } of cases) {
     if (code) assert.equal(response.json<{ code: string }>().code, code);
   });
 }
+
+test('POST /login sets a protected cookie and stores only the token hash', async (t) => {
+  const app = await buildTestApp(t);
+  const query = t.mock.method(app.db, 'query');
+
+  const response = await app.inject({
+    method: 'POST',
+    url: '/login',
+    payload: { email, password },
+  });
+
+  const cookie = response.cookies[0];
+  assert.ok(cookie);
+  assert.equal(cookie.name, SESSION_COOKIE);
+  assert.equal(cookie.httpOnly, true);
+  assert.equal(cookie.secure, true);
+  assert.equal(cookie.sameSite, 'Strict');
+
+  const insertValues = query.mock.calls[1]?.arguments[1] as unknown as string[];
+  assert.equal(insertValues[1], hashToken(cookie.value));
+});
+
+test('POST /login sets no cookie when the password is wrong', async (t) => {
+  const app = await buildTestApp(t);
+
+  const response = await app.inject({
+    method: 'POST',
+    url: '/login',
+    payload: { email, password: 'wrong' },
+  });
+
+  assert.equal(response.cookies.length, 0);
+});

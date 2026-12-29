@@ -1,5 +1,7 @@
 import type { FastifyPluginCallback } from 'fastify';
+import { SESSION_COOKIE, SESSION_TTL_SECONDS } from './consts.ts';
 import { verifyPassword } from './password.ts';
+import { createSession } from './session.ts';
 
 interface LoginBody {
   email: string;
@@ -61,6 +63,16 @@ export const authRoutes: FastifyPluginCallback = (app, _options, done) => {
           message: 'Wrong password',
         });
       }
+
+      const token = await createSession(app.db, owner.id);
+
+      reply.setCookie(SESSION_COOKIE, token, {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'strict',
+        path: '/',
+        maxAge: SESSION_TTL_SECONDS,
+      });
 
       return reply.code(204).send();
     },
