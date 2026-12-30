@@ -11,7 +11,8 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch src/server.ts",
     "start": "node src/server.ts",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --env-file-if-exists=.env --test \"src/**/*.test.ts\"",
+    "test:db": "node --env-file-if-exists=.env --test \"src/**/*.db.test.ts\"",
     "typecheck": "tsc",
     "lint": "eslint .",
     "format": "prettier --write .",

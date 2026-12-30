@@ -13,6 +13,7 @@ permissions:
   contents: read
 
 jobs:
+  # Fast checks that need no database. Database tests are skipped here.
   check:
     name: Lint, typecheck, test
     runs-on: ubuntu-latest
@@ -31,3 +32,43 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+
+  database:
+    name: Migrations, database tests
+    runs-on: ubuntu-latest
+
+    # A throwaway database for this run, the same major version as on Neon.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Every migration must apply, roll back and apply again.
+      # 100 means "all": just a number larger than the migrations we have.
+      - run: npm run migrate:up
+      - run: npm run migrate:down -- 100
+      - run: npm run migrate:up
+
+      - run: npm run test:db

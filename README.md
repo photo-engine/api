@@ -77,6 +77,7 @@ npm run check   # everything CI runs: format, lint, typecheck, tests
 | ------------------------- | ----------------------------------------------- |
 | `dev` / `start`           | Run `src/server.ts` (with / without watch mode) |
 | `test`                    | Run tests with the built-in Node test runner    |
+| `test:db`                 | Run only the tests that need Postgres           |
 | `typecheck`               | Type-check with `tsc`                           |
 | `lint`                    | ESLint with type-aware rules                    |
 | `format` / `format:check` | Prettier                                        |
@@ -90,6 +91,8 @@ Postgres runs on [Neon](https://neon.tech): the `production` branch for the depl
 1. Copy `.env.example` to `.env` and set `DATABASE_URL` to the **direct** connection string of your branch (connection pooling off).
 2. Apply migrations: `npm run migrate:up`.
 3. Create the owner account: `npm run create-owner`. It asks for an email and a password in the terminal.
+
+Tests named `*.db.test.ts` run against a real Postgres. They always run in CI; locally they are skipped unless `TEST_DATABASE_URL` is set in `.env`. Each test creates its own temporary schema and drops it afterwards.
 
 Migrations are plain SQL files in `migrations/`, run by [node-pg-migrate](https://salsita.github.io/node-pg-migrate/). Applied migrations are recorded in the `pgmigrations` table.
 
