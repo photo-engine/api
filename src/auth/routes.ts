@@ -1,4 +1,5 @@
 import type { FastifyPluginCallback } from 'fastify';
+import { errorSchema } from '../error-handler.ts';
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from './consts.ts';
 import { verifyPassword } from './password.ts';
 import { createSession, deleteSession } from './session.ts';
@@ -24,14 +25,9 @@ const loginSchema = {
   },
   response: {
     204: { type: 'null' },
-    401: {
-      type: 'object',
-      properties: {
-        code: { type: 'string' },
-        message: { type: 'string' },
-      },
-      required: ['code', 'message'],
-    },
+    400: errorSchema,
+    401: errorSchema,
+    429: errorSchema,
   },
 } as const;
 

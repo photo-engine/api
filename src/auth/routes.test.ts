@@ -46,7 +46,12 @@ const cases = [
     status: 401,
     code: 'EMAIL_NOT_FOUND',
   },
-  { name: 'no password', body: { email }, status: 400 },
+  {
+    name: 'no password',
+    body: { email },
+    status: 400,
+    code: 'FST_ERR_VALIDATION',
+  },
 ];
 
 for (const { name, body, status, code } of cases) {
@@ -141,4 +146,5 @@ test('POST /login replies 429 after 5 attempts in a minute', async (t) => {
   const blocked = await attempt();
   assert.equal(blocked.statusCode, 429);
   assert.ok(blocked.headers['retry-after']);
+  assert.equal(blocked.json<{ code: string }>().code, 'TOO_MANY_ATTEMPTS');
 });
