@@ -1,5 +1,6 @@
 import type { FastifyPluginCallback } from 'fastify';
 import { requireOwner } from '../auth/require-owner.ts';
+import { errorSchema } from '../error-handler.ts';
 
 const meSchema = {
   response: {
@@ -8,14 +9,7 @@ const meSchema = {
       properties: { email: { type: 'string' } },
       required: ['email'],
     },
-    401: {
-      type: 'object',
-      properties: {
-        code: { type: 'string' },
-        message: { type: 'string' },
-      },
-      required: ['code', 'message'],
-    },
+    401: errorSchema,
   },
 } as const;
 

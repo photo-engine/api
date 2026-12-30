@@ -20,6 +20,9 @@ export async function createSession(
     [ownerId, hashToken(token), expiresAt],
   );
 
+  // Clean up on login, so expired rows do not pile up
+  await db.query('DELETE FROM sessions WHERE expires_at <= now()');
+
   return token;
 }
 

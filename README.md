@@ -2,7 +2,7 @@
 
 The engine behind photographer websites. It stores content and photos, processes uploads and serves everything the [admin panel](https://github.com/photo-engine/admin) and the [public website](https://github.com/photo-engine/website) need.
 
-> **Status:** work in progress. The project foundation and the database schema are in place; the endpoints come next. See [Status](#status) for what is done and what is planned.
+> **Status:** work in progress. The project foundation, the database schema and the owner login are in place; the content endpoints come next. See [Status](#status) for what is done and what is planned.
 
 ## Role in Photo Engine
 
@@ -30,11 +30,11 @@ flowchart LR
   - photos are their own entity: one photo can appear in several series without copying files, and its order is stored on the link, not on the photo;
   - titles and descriptions are stored per language, with English required by the database; adding a language needs no schema changes;
   - a series cover can only be one of the photos in that series.
+- **Auth** — single owner account created with a script, scrypt password hash, database sessions in an httpOnly cookie, rate-limited login.
 
 ### Planned for v1
 
 - **Endpoints** — public ones for published content, private ones for the admin, with an OpenAPI spec generated from the route schemas.
-- **Auth** — single owner account, hashed password, rate-limited login.
 - **Image pipeline** — on upload, [sharp](https://sharp.pixelplumbing.com/) creates ~400 / ~1200 / ~2000 px variants in AVIF and WebP. EXIF and GPS data are removed; Artist and Copyright fields are kept.
 - **Storage** — public variants in Cloudflare R2 behind a CDN, content-hashed file names for long caching; originals in a private bucket.
 - **Site texts and prices** — editable content for the website pages, in English and Ukrainian.
@@ -89,6 +89,7 @@ Postgres runs on [Neon](https://neon.tech): the `production` branch for the depl
 
 1. Copy `.env.example` to `.env` and set `DATABASE_URL` to the **direct** connection string of your branch (connection pooling off).
 2. Apply migrations: `npm run migrate:up`.
+3. Create the owner account: `npm run create-owner`. It asks for an email and a password in the terminal.
 
 Migrations are plain SQL files in `migrations/`, run by [node-pg-migrate](https://salsita.github.io/node-pg-migrate/). Applied migrations are recorded in the `pgmigrations` table.
 
