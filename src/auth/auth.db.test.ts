@@ -67,18 +67,21 @@ test('an expired session is not accepted', needsDatabase, async (t) => {
   assert.equal(await findSessionOwner(db, token), undefined);
 });
 
-test('login deletes only expired sessions', needsDatabase, async (t) => {
-  const { db } = await createTestDatabase(t);
-  const ownerId = await createOwner(db);
-  const expired = await createSession(db, ownerId);
-  await expireAllSessions(db);
-  const active = await createSession(db, ownerId);
+test(
+  'creating a session deletes only expired ones',
+  needsDatabase,
+  async (t) => {
+    const { db } = await createTestDatabase(t);
+    const ownerId = await createOwner(db);
+    await createSession(db, ownerId);
+    await expireAllSessions(db);
 
-  const newest = await createSession(db, ownerId);
+    const first = await createSession(db, ownerId);
+    const second = await createSession(db, ownerId);
 
-  const result = await db.query('SELECT id FROM sessions');
-  assert.equal(result.rowCount, 2);
-  assert.equal(await findSessionOwner(db, expired), undefined);
-  assert.ok(await findSessionOwner(db, active));
-  assert.ok(await findSessionOwner(db, newest));
-});
+    const result = await db.query('SELECT id FROM sessions');
+    assert.equal(result.rowCount, 2);
+    assert.ok(await findSessionOwner(db, first));
+    assert.ok(await findSessionOwner(db, second));
+  },
+);

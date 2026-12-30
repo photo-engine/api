@@ -20,7 +20,7 @@ export async function createTestDatabase(t: TestContext) {
   url.searchParams.set('options', `-c search_path=${schema}`);
   const databaseUrl = url.toString();
 
-  const db = new Pool({ connectionString: databaseUrl });
+  const db = new Pool({ connectionString: databaseUrl, max: 2 });
   t.after(async () => {
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();

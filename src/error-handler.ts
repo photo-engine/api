@@ -22,7 +22,9 @@ export function errorHandler(
     return reply.code(statusCode).send({
       // The rate limit error has no code of its own; other plugins may omit it too
       code:
-        statusCode === 429 ? 'TOO_MANY_ATTEMPTS' : error.code || 'BAD_REQUEST',
+        statusCode === 429
+          ? 'TOO_MANY_ATTEMPTS'
+          : error.code || 'REQUEST_ERROR',
       message: error.message,
     });
   }

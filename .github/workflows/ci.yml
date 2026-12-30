@@ -66,6 +66,7 @@ jobs:
       - run: npm ci
 
       # Every migration must apply, roll back and apply again.
+      # 100 means "all": just a number larger than the migrations we have.
       - run: npm run migrate:up
       - run: npm run migrate:down -- 100
       - run: npm run migrate:up
