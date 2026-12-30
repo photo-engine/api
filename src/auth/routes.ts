@@ -44,7 +44,10 @@ const logoutSchema = {
 export const authRoutes: FastifyPluginCallback = (app, _options, done) => {
   app.post<{ Body: LoginBody }>(
     '/login',
-    { schema: loginSchema },
+    {
+      schema: loginSchema,
+      config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
+    },
     async (request, reply) => {
       const { email, password } = request.body;
 

@@ -3,6 +3,8 @@ import cookie from '@fastify/cookie';
 import { dbPlugin } from './plugins/db.ts';
 import { authRoutes } from './auth/routes.ts';
 import { adminRoutes } from './admin/routes.ts';
+import rateLimit from '@fastify/rate-limit';
+import { errorHandler } from './error-handler.ts';
 
 interface BuildAppOptions {
   databaseUrl: string;
@@ -23,8 +25,10 @@ export function buildApp({
 }: BuildAppOptions): FastifyInstance {
   const app = Fastify({ logger });
 
+  app.setErrorHandler(errorHandler);
   app.register(dbPlugin, { connectionString: databaseUrl });
   app.register(cookie);
+  app.register(rateLimit, { global: false });
   app.register(authRoutes);
   app.register(adminRoutes);
 

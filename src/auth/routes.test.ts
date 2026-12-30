@@ -124,3 +124,21 @@ test('POST /logout without a cookie replies 204', async (t) => {
   assert.equal(response.statusCode, 204);
   assert.equal(query.mock.callCount(), 0);
 });
+
+test('POST /login replies 429 after 5 attempts in a minute', async (t) => {
+  const app = await buildTestApp(t);
+  const attempt = () =>
+    app.inject({
+      method: 'POST',
+      url: '/login',
+      payload: { email, password: 'wrong' },
+    });
+
+  for (let i = 0; i < 5; i++) {
+    assert.equal((await attempt()).statusCode, 401);
+  }
+
+  const blocked = await attempt();
+  assert.equal(blocked.statusCode, 429);
+  assert.ok(blocked.headers['retry-after']);
+});
