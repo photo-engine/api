@@ -91,6 +91,8 @@ Postgres runs on [Neon](https://neon.tech): the `production` branch for the depl
 2. Apply migrations: `npm run migrate:up`.
 3. Create the owner account: `npm run create-owner`. It asks for an email and a password in the terminal.
 
+Tests named `*.db.test.ts` run against a real Postgres. They always run in CI; locally they are skipped unless `TEST_DATABASE_URL` is set in `.env`. Each test creates its own temporary schema and drops it afterwards.
+
 Migrations are plain SQL files in `migrations/`, run by [node-pg-migrate](https://salsita.github.io/node-pg-migrate/). Applied migrations are recorded in the `pgmigrations` table.
 
 | Script                           | What it does                                                  |

@@ -20,8 +20,9 @@ export function errorHandler(
 
   if (statusCode < 500) {
     return reply.code(statusCode).send({
-      // The rate limit error has no code of its own
-      code: statusCode === 429 ? 'TOO_MANY_ATTEMPTS' : error.code,
+      // The rate limit error has no code of its own; other plugins may omit it too
+      code:
+        statusCode === 429 ? 'TOO_MANY_ATTEMPTS' : error.code || 'BAD_REQUEST',
       message: error.message,
     });
   }
