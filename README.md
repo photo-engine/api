@@ -77,6 +77,7 @@ npm run check   # everything CI runs: format, lint, typecheck, tests
 | ------------------------- | ----------------------------------------------- |
 | `dev` / `start`           | Run `src/server.ts` (with / without watch mode) |
 | `test`                    | Run tests with the built-in Node test runner    |
+| `test:db`                 | Run only the tests that need Postgres           |
 | `typecheck`               | Type-check with `tsc`                           |
 | `lint`                    | ESLint with type-aware rules                    |
 | `format` / `format:check` | Prettier                                        |
