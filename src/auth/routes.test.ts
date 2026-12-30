@@ -17,12 +17,13 @@ async function buildTestApp(t: TestContext) {
   await app.ready();
 
   const passwordHash = await hashPassword(password);
-  t.mock.method(app.db, 'query', (_sql: string, values: string[]) =>
+  t.mock.method(app.db, 'query', (_sql: string, values?: string[]) =>
     Promise.resolve({
       rows:
-        values[0] === email ? [{ id: '1', password_hash: passwordHash }] : [],
+        values?.[0] === email ? [{ id: '1', password_hash: passwordHash }] : [],
     }),
   );
+
   return app;
 }
 
